@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Pomodoro Timer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:linear-gradient(135deg,#1a1a2e,#16213e);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:"Segoe UI",sans-serif;color:#eee;}
+.app{text-align:center;padding:2rem;}
+h1{font-size:2rem;color:#e94560;margin-bottom:8px;}
+.mode-btns{display:flex;gap:8px;justify-content:center;margin:16px 0;}
+.mode-btns button{padding:6px 16px;border:2px solid #e94560;background:transparent;color:#eee;border-radius:20px;cursor:pointer;transition:.2s;}
+.mode-btns button.active{background:#e94560;}
+.timer{font-size:6rem;font-weight:bold;letter-spacing:4px;margin:24px 0;color:#fff;}
+.controls{display:flex;gap:12px;justify-content:center;}
+.controls button{padding:12px 28px;background:#e94560;color:#fff;border:none;border-radius:8px;font-size:1.1rem;cursor:pointer;transition:.2s;}
+.controls button:hover{background:#c73652;}
+.sessions{margin-top:20px;font-size:1rem;color:#aaa;}
+.tomatoes{margin-top:8px;font-size:1.4rem;}
+</style></head>
+<body>
+<div class="app">
+  <h1>🍅 Pomodoro Timer</h1>
+  <div class="mode-btns">
+    <button class="active" onclick="setMode(25,'Pomodoro',this)">Pomodoro</button>
+    <button onclick="setMode(5,'Short Break',this)">Short Break</button>
+    <button onclick="setMode(15,'Long Break',this)">Long Break</button>
+  </div>
+  <div class="timer" id="timer">25:00</div>
+  <div class="controls">
+    <button onclick="toggle()" id="btn">▶ Start</button>
+    <button onclick="reset()">↺ Reset</button>
+  </div>
+  <div class="sessions">Sessions completed: <span id="count">0</span></div>
+  <div class="tomatoes" id="toms"></div>
+</div>
+<script>
+let total=25*60,remaining=25*60,interval=null,running=false,sessions=0;
+const timerEl=document.getElementById("timer");
+const btn=document.getElementById("btn");
+function fmt(s){return`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;}
+function update(){timerEl.textContent=fmt(remaining);}
+function setMode(min,label,el){
+  reset();total=remaining=min*60;update();
+  document.querySelectorAll(".mode-btns button").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+}
+function toggle(){
+  if(running){clearInterval(interval);running=false;btn.textContent="▶ Start";}
+  else{
+    running=true;btn.textContent="⏸ Pause";
+    interval=setInterval(()=>{
+      if(remaining>0){remaining--;update();}
+      else{clearInterval(interval);running=false;btn.textContent="▶ Start";sessions++;
+        document.getElementById("count").textContent=sessions;
+        document.getElementById("toms").textContent="🍅".repeat(sessions);
+        new Audio("https://www.soundjay.com/buttons/beep-07.wav").play().catch(()=>{});
+      }
+    },1000);
+  }
+}
+function reset(){clearInterval(interval);running=false;remaining=total;update();btn.textContent="▶ Start";}
+</script></body></html>
